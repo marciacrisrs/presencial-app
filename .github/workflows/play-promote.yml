@@ -1,0 +1,69 @@
+name: Promote Play release
+
+# Actions → Promote Play release: leva uma versão que já está numa faixa da Play
+# (normalmente o teste interno) para outra faixa (normalmente produção), sem gerar AAB novo.
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode que já está na faixa de origem (ex.: 10023)"
+        required: true
+        type: string
+      from_track:
+        description: Faixa de origem
+        type: choice
+        default: internal
+        options:
+          - internal
+          - alpha
+          - beta
+      to_track:
+        description: Faixa de destino
+        type: choice
+        default: production
+        options:
+          - production
+          - beta
+          - alpha
+
+concurrency:
+  group: release-aab
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: Promote release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Require Play service account
+        run: |
+          if [ -z "${PLAY_STORE_SERVICE_ACCOUNT_JSON}" ]; then
+            echo "::error::Secret PLAY_STORE_SERVICE_ACCOUNT_JSON não configurado. Veja docs/release.md."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 20
+
+      - name: Promote
+        env:
+          VERSION_CODE: ${{ inputs.version_code }}
+          FROM_TRACK: ${{ inputs.from_track }}
+          TO_TRACK: ${{ inputs.to_track }}
+        run: |
+          set -euo pipefail
+          npm install --ignore-scripts --no-save google-auth-library@9.15.1 googleapis@144.0.0
+          node scripts/promote-play-release.mjs com.presencial.app "$VERSION_CODE" "$FROM_TRACK" "$TO_TRACK"
