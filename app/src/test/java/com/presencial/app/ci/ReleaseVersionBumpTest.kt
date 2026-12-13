@@ -33,13 +33,26 @@ class ReleaseVersionBumpTest {
     }
 
     @Test
-    fun `envio para a Play nao manda a edicao para revisao automaticamente`() {
+    fun `envio para a Play tenta sem changesNotSentForReview e repete com ele se a Play recusar`() {
         val workflow = workflow("android-release.yml")
-        val play = workflow.indexOf("Publish to Play internal testing")
-        assertTrue(play >= 0)
+        val first = workflow.indexOf("- name: Publish to Play internal testing\n")
+        val retry = workflow.indexOf("- name: Publish to Play internal testing (changes not sent for review)")
+        assertTrue(first >= 0)
+        assertTrue(retry > first)
+
+        val firstStep = workflow.substring(first, retry)
+        assertFalse(
+            firstStep.contains("changesNotSentForReview"),
+            "A Play recusa o parâmetro quando as mudanças vão para revisão sozinhas"
+        )
+        assertTrue(firstStep.contains("id: play_upload"))
+        assertTrue(firstStep.contains("continue-on-error: true"))
+
+        val retryStep = workflow.substring(retry, workflow.indexOf("- name:", retry + 1))
+        assertTrue(retryStep.contains("steps.play_upload.outcome == 'failure'"))
         assertTrue(
-            workflow.substring(play).contains("changesNotSentForReview: true"),
-            "A API da Play recusa o commit quando a edição iria para revisão sozinha"
+            retryStep.contains("changesNotSentForReview: true"),
+            "A Play exige o parâmetro quando a edição não pode ir para revisão sozinha"
         )
     }
 
