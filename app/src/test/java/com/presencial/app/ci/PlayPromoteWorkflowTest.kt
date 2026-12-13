@@ -16,6 +16,7 @@ class PlayPromoteWorkflowTest {
         assertTrue(workflow.contains("default: production"))
         assertTrue(workflow.contains("node scripts/promote-play-release.mjs com.presencial.app"))
         assertFalse(workflow.contains("bundleRelease"), "Não gera AAB novo")
+        assertTrue(workflow.contains("npm ci --ignore-scripts --prefix scripts"), "Dependências travadas no lockfile")
     }
 
     @Test

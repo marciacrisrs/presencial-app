@@ -1,0 +1,9 @@
+{
+  "name": "presencial-play-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "google-auth-library": "9.15.1",
+    "googleapis": "144.0.0"
+  }
+}

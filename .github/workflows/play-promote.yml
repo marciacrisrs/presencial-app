@@ -65,5 +65,5 @@ jobs:
           TO_TRACK: ${{ inputs.to_track }}
         run: |
           set -euo pipefail
-          npm install --ignore-scripts --no-save google-auth-library@9.15.1 googleapis@144.0.0
+          npm ci --ignore-scripts --prefix scripts
           node scripts/promote-play-release.mjs com.presencial.app "$VERSION_CODE" "$FROM_TRACK" "$TO_TRACK"
