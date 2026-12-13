@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "google-auth-library": "9.15.1",
-    "googleapis": "144.0.0"
+    "google-auth-library": "11.4.0",
+    "googleapis": "191.0.0"
   }
 }
