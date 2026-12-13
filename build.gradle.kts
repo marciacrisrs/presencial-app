@@ -59,7 +59,9 @@ tasks.register("resolveAndLockAll") {
         allprojects.forEach { project ->
             project.configurations
                 .filter { it.isCanBeResolved }
-                .forEach { it.resolve() }
+                // Resolve só o grafo: é o que o lockfile grava, e evita escolher artefatos
+                // em configurações sem variante compatível (ex.: androidTest do módulo app).
+                .forEach { it.incoming.resolutionResult.root }
         }
     }
 }
