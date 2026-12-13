@@ -4,6 +4,9 @@ All notable changes to Presencial are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Feriados que ainda estão por vir (como Natal e Ano-Novo) apareciam como dia futuro comum no calendário, em vez de feriado
+
 ## [1.0.21] - 2026-09-05
 
 ### Added
