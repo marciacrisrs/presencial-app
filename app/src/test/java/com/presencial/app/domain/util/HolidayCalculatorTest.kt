@@ -97,4 +97,26 @@ class HolidayCalculatorTest {
         assertFalse(HolidayCalculator.isHoliday(LocalDate.of(2026, 7, 9)))
         assertTrue(HolidayCalculator.isHoliday(LocalDate.of(2026, 1, 1)))
     }
+    @Test
+    fun `feriados nacionais de 2026 e 2027 caem nas datas certas`() {
+        val expected2026 = listOf(
+            LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 16), LocalDate.of(2026, 2, 17),
+            LocalDate.of(2026, 4, 3), LocalDate.of(2026, 4, 21), LocalDate.of(2026, 5, 1),
+            LocalDate.of(2026, 6, 4), LocalDate.of(2026, 9, 7), LocalDate.of(2026, 10, 12),
+            LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 20),
+            LocalDate.of(2026, 12, 25)
+        )
+        val expected2027 = listOf(
+            LocalDate.of(2027, 1, 1), LocalDate.of(2027, 2, 8), LocalDate.of(2027, 2, 9),
+            LocalDate.of(2027, 3, 26), LocalDate.of(2027, 4, 21), LocalDate.of(2027, 5, 1),
+            LocalDate.of(2027, 5, 27), LocalDate.of(2027, 9, 7), LocalDate.of(2027, 10, 12),
+            LocalDate.of(2027, 11, 2), LocalDate.of(2027, 11, 15), LocalDate.of(2027, 11, 20),
+            LocalDate.of(2027, 12, 25)
+        )
+
+        assertEquals(expected2026, HolidayCalculator.getHolidaysForYear(2026).map { it.date })
+        assertEquals(expected2027, HolidayCalculator.getHolidaysForYear(2027).map { it.date })
+        assertEquals("Natal", HolidayCalculator.getHoliday(LocalDate.of(2026, 12, 25))?.name)
+        assertEquals("Confraternização Universal", HolidayCalculator.getHoliday(LocalDate.of(2027, 1, 1))?.name)
+    }
 }

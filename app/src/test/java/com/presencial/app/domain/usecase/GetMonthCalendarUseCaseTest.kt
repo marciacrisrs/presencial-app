@@ -193,4 +193,71 @@ class GetMonthCalendarUseCaseTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+    @Test
+    fun `given Christmas still ahead, when invoke, then it is shown as FERIADO`() = runTest {
+        // Arrange: 13/12/2026, Natal ainda no futuro
+        val yearMonth = YearMonth.of(2026, 12)
+        timeProvider.setToday(LocalDate.of(2026, 12, 13))
+
+        every { checkInRepository.observeCheckInsForMonth(yearMonth) } returns flowOf(emptyList())
+        every { absenceRepository.getAbsencesInRange(any(), any()) } returns flowOf(emptyList())
+        every { settingsRepository.settings } returns flowOf(AppSettings(40, false))
+
+        // Act & Assert
+        useCase(yearMonth).test {
+            val days = awaitItem()
+            val christmas = days.find { it.date == LocalDate.of(2026, 12, 25) }
+            assertEquals(DayStatus.FERIADO, christmas?.status)
+            assertEquals("Natal", christmas?.holidayName)
+            assertEquals(DayStatus.FUTURO, days.find { it.date == LocalDate.of(2026, 12, 24) }?.status)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `given New Year in the next month, when invoke, then January 1 is shown as FERIADO`() = runTest {
+        // Arrange: 13/12/2026 olhando janeiro de 2027
+        val yearMonth = YearMonth.of(2027, 1)
+        timeProvider.setToday(LocalDate.of(2026, 12, 13))
+
+        every { checkInRepository.observeCheckInsForMonth(yearMonth) } returns flowOf(emptyList())
+        every { absenceRepository.getAbsencesInRange(any(), any()) } returns flowOf(emptyList())
+        every { settingsRepository.settings } returns flowOf(AppSettings(40, false))
+
+        // Act & Assert
+        useCase(yearMonth).test {
+            val days = awaitItem()
+            val newYear = days.find { it.date == LocalDate.of(2027, 1, 1) }
+            assertEquals(DayStatus.FERIADO, newYear?.status)
+            assertEquals("Confraternização Universal", newYear?.holidayName)
+            assertEquals(false, newYear?.isWorkday)
+            assertEquals(DayStatus.FUTURO, days.find { it.date == LocalDate.of(2027, 1, 4) }?.status)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `given future holiday with absence, when invoke, then absence still wins`() = runTest {
+        // Arrange
+        val yearMonth = YearMonth.of(2026, 12)
+        timeProvider.setToday(LocalDate.of(2026, 12, 13))
+        val vacation = com.presencial.app.domain.model.Absence(
+            1L,
+            com.presencial.app.domain.model.AbsenceType.VACATION,
+            LocalDate.of(2026, 12, 21),
+            LocalDate.of(2026, 12, 31),
+            true
+        )
+
+        every { checkInRepository.observeCheckInsForMonth(yearMonth) } returns flowOf(emptyList())
+        every { absenceRepository.getAbsencesInRange(any(), any()) } returns flowOf(listOf(vacation))
+        every { settingsRepository.settings } returns flowOf(AppSettings(40, false))
+
+        // Act & Assert
+        useCase(yearMonth).test {
+            val days = awaitItem()
+            assertEquals(DayStatus.ABSENCE, days.find { it.date == LocalDate.of(2026, 12, 25) }?.status)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }
