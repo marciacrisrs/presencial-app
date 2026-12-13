@@ -45,6 +45,12 @@ Dispara com **tag `v*`** (ex.: `v1.0.14`) ou manualmente em **Actions → Releas
 
 Edite `distribution/whatsnew/pt-BR/whatsnew` antes de cada release.
 
+## Promover para produção
+
+Workflow: `.github/workflows/play-promote.yml`
+
+Em **Actions → Promote Play release**, informe o `versionCode` que já está no teste interno (ex.: `10023`). O workflow copia essa versão, com as notas da faixa de origem, para a faixa escolhida (produção por padrão), sem gerar AAB novo. Produção sai com `status: completed`, para 100% dos usuários, depois da revisão da Play.
+
 ## Tag release
 
 ```bash
