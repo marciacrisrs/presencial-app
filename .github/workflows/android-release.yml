@@ -196,8 +196,26 @@ jobs:
               || echo "::warning::Não foi possível abrir o pull request de versão com o token do Actions. O branch ${branch} já foi publicado."
           fi
 
+      # A Play ora exige, ora recusa changesNotSentForReview, conforme o estado do app no Console.
+      # Tenta sem o parâmetro e, se a Play recusar, repete com ele.
       - name: Publish to Play internal testing
         if: ${{ env.PLAY_STORE_SERVICE_ACCOUNT_JSON != '' && (github.event_name != 'workflow_dispatch' || !inputs.skip_play_upload) }}
+        id: play_upload
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          packageName: com.presencial.app
+          releaseFiles: app/build/outputs/bundle/release/*.aab
+          tracks: internal
+          status: ${{ env.PLAY_RELEASE_STATUS }}
+          releaseName: ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
+          mappingFile: app/build/outputs/mapping/release/mapping.txt
+          debugSymbols: ${{ steps.native_symbols.outputs.path }}
+          whatsNewDirectory: distribution/whatsnew
+
+      - name: Publish to Play internal testing (changes not sent for review)
+        if: ${{ steps.play_upload.outcome == 'failure' }}
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
