@@ -87,8 +87,8 @@ class GetMonthCalendarUseCase @Inject constructor(
             val status = when {
                 isAbsent -> DayStatus.ABSENCE
                 savedStatus != null -> savedStatus
-                current.isAfter(today) -> DayStatus.FUTURO
                 isHoliday -> DayStatus.FERIADO
+                current.isAfter(today) -> DayStatus.FUTURO
                 isWeekend -> DayStatus.FIM_DE_SEMANA
                 isWorkday && current.isBefore(today) -> DayStatus.HOME_OFFICE
                 else -> DayStatus.HOME_OFFICE
