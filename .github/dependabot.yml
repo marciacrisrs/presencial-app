@@ -7,6 +7,7 @@ multi-ecosystem-groups:
       interval: "monthly"
       time: "09:00"
       timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 1
     labels:
       - "dependencies"
       - "dependabot"
@@ -17,11 +18,9 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: "dependencies"
-    open-pull-requests-limit: 1
 
   - package-ecosystem: "github-actions"
     directory: "/"
     patterns:
       - "*"
     multi-ecosystem-group: "dependencies"
-    open-pull-requests-limit: 1

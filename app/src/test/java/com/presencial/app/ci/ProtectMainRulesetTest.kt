@@ -80,7 +80,7 @@ class ProtectMainRulesetTest {
         assertFalse(config.contains("weekly"))
         assertEquals(2, Regex("multi-ecosystem-group:\\s*\"dependencies\"").findAll(config).count())
         val limits = Regex("open-pull-requests-limit:\\s*(\\d+)").findAll(config).map { it.groupValues[1] }.toList()
-        assertEquals(listOf("1", "1"), limits)
+        assertEquals(listOf("1"), limits)
     }
 
     private fun rulesetFile(): File = repoFile(".github/rulesets/protect-main.json")
