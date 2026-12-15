@@ -59,7 +59,6 @@ class ProtectMainRulesetTest {
                 "instrumented" to GITHUB_ACTIONS_APP_ID,
                 "CodeQL (java-kotlin)" to GITHUB_ACTIONS_APP_ID,
                 "Dependency Review" to GITHUB_ACTIONS_APP_ID,
-                "Scorecard" to GITHUB_ACTIONS_APP_ID,
                 "SonarCloud Code Analysis" to SONARCLOUD_APP_ID,
             ),
             checks,
@@ -67,17 +66,24 @@ class ProtectMainRulesetTest {
     }
 
     @Test
-    fun `scorecard roda em pull request sem publicar fora da branch padrao`() {
-        val workflow = scorecardWorkflow().readText()
+    fun `automacao enxuta nao tem merge automatico scorecard nem sbom`() {
+        listOf("autonomous-merge.yml", "scorecard.yml", "sbom.yml").forEach { name ->
+            assertFalse(repoFile(".github/workflows/$name").exists(), "$name deveria ter sido removido")
+        }
+    }
 
-        assertTrue(workflow.contains("pull_request:"))
-        assertFalse(Regex("publish_results:\\s*true").containsMatchIn(workflow))
-        assertTrue(workflow.contains("github.event_name != 'pull_request'"))
+    @Test
+    fun `dependabot roda uma vez por mes num grupo so com no maximo 1 PR`() {
+        val config = repoFile(".github/dependabot.yml").readText()
+
+        assertTrue(Regex("interval:\\s*\"monthly\"").containsMatchIn(config))
+        assertFalse(config.contains("weekly"))
+        assertEquals(2, Regex("multi-ecosystem-group:\\s*\"dependencies\"").findAll(config).count())
+        val limits = Regex("open-pull-requests-limit:\\s*(\\d+)").findAll(config).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("1"), limits)
     }
 
     private fun rulesetFile(): File = repoFile(".github/rulesets/protect-main.json")
-
-    private fun scorecardWorkflow(): File = repoFile(".github/workflows/scorecard.yml")
 
     private fun repoFile(relativePath: String): File {
         val cwd = File(checkNotNull(System.getProperty("user.dir")))

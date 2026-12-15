@@ -52,10 +52,6 @@
             "integration_id": 15368
           },
           {
-            "context": "Scorecard",
-            "integration_id": 15368
-          },
-          {
             "context": "SonarCloud Code Analysis",
             "integration_id": 12526
           }
