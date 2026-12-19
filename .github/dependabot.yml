@@ -1,29 +1,26 @@
 version: 2
+
+# Uma atualização por mês, num PR só, cobrindo Gradle e GitHub Actions.
+multi-ecosystem-groups:
+  dependencies:
+    schedule:
+      interval: "monthly"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 1
+    labels:
+      - "dependencies"
+      - "dependabot"
+
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "America/Sao_Paulo"
-    open-pull-requests-limit: 5
-    labels:
-      - "dependencies"
-      - "dependabot"
-    groups:
-      dependencies:
-        patterns:
-          - "*"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "dependencies"
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "America/Sao_Paulo"
-    open-pull-requests-limit: 3
-    labels:
-      - "dependencies"
-      - "dependabot"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "dependencies"
