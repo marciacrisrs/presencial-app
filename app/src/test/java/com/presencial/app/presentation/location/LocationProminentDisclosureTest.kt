@@ -32,6 +32,18 @@ class LocationProminentDisclosureTest {
     }
 
     @Test
+    fun `politica de privacidade traz direitos da LGPD, contato e identificador do Crashlytics`() {
+        val inApp = File("src/main/res/values/strings_privacy.xml").readText()
+        val hosted = File("../docs/privacy.html").readText()
+        listOf(inApp, hosted).forEach { policy ->
+            assertTrue(policy.contains("LGPD"))
+            assertTrue(policy.contains("Seus direitos"))
+            assertTrue(policy.contains("identificador de instalação"))
+            assertTrue(policy.contains("Contato"))
+        }
+    }
+
+    @Test
     fun `permissao do sistema so abre depois do consentimento`() {
         var requested = false
         LocationProminentDisclosure.requestSystemPermission(accepted = false) { requested = true }
